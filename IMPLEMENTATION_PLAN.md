@@ -93,7 +93,7 @@ The technician portal is a Next.js application for nail technicians to:
 
 ---
 
-## Iteration 5: Order Detail View - Read Only
+## Iteration 5: Order Detail View - Read Only ✅
 **Goal:** View full details of a single order
 
 **Tasks:**
