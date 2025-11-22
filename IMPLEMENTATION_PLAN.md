@@ -10,7 +10,7 @@ The technician portal is a Next.js application for nail technicians to:
 
 ---
 
-## Iteration 1: Project Setup & Basic Structure
+## Iteration 1: Project Setup & Basic Structure ✅
 **Goal:** Initialize React + Vite project with basic structure
 
 **Tasks:**
@@ -30,7 +30,7 @@ The technician portal is a Next.js application for nail technicians to:
 
 ---
 
-## Iteration 2: Auth0 Authentication Setup
+## Iteration 2: Auth0 Authentication Setup ✅
 **Goal:** Implement complete Auth0 authentication flow
 
 **Tasks:**
