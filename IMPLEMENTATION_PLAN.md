@@ -114,7 +114,7 @@ The technician portal is a Next.js application for nail technicians to:
 
 ---
 
-## Iteration 6: Order Review - Accept/Reject
+## Iteration 6: Order Review - Accept/Reject ✅
 **Goal:** Allow technicians to accept or reject submitted orders
 
 **Tasks:**

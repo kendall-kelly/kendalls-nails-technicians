@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { useAuth0 } from '@auth0/auth0-react';
 import { api, ApiError } from '../services/api';
+import Modal from '../components/Modal';
 import styles from './OrderDetail.module.css';
 
 export default function OrderDetail() {
@@ -10,8 +11,37 @@ export default function OrderDetail() {
   const { getAccessTokenSilently } = useAuth0();
 
   const [order, setOrder] = useState(null);
+  const [currentUser, setCurrentUser] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
+
+  // Modal states
+  const [showAcceptModal, setShowAcceptModal] = useState(false);
+  const [showRejectModal, setShowRejectModal] = useState(false);
+
+  // Form states
+  const [price, setPrice] = useState('');
+  const [priceError, setPriceError] = useState('');
+  const [rejectionReason, setRejectionReason] = useState('');
+  const [rejectionError, setRejectionError] = useState('');
+
+  // Action states
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [actionError, setActionError] = useState(null);
+  const [successMessage, setSuccessMessage] = useState(null);
+
+  // Fetch current user profile
+  useEffect(() => {
+    async function fetchUser() {
+      try {
+        const profile = await api.getMe(getAccessTokenSilently);
+        setCurrentUser(profile);
+      } catch (err) {
+        console.error('Failed to fetch user profile:', err);
+      }
+    }
+    fetchUser();
+  }, [getAccessTokenSilently]);
 
   useEffect(() => {
     async function fetchOrder() {
@@ -63,6 +93,155 @@ export default function OrderDetail() {
     navigate('/orders');
   };
 
+  // Open accept modal
+  const handleOpenAcceptModal = () => {
+    setPrice('');
+    setPriceError('');
+    setActionError(null);
+    setSuccessMessage(null);
+    setShowAcceptModal(true);
+  };
+
+  // Open reject modal
+  const handleOpenRejectModal = () => {
+    setRejectionReason('');
+    setRejectionError('');
+    setActionError(null);
+    setSuccessMessage(null);
+    setShowRejectModal(true);
+  };
+
+  // Close modals
+  const closeModals = () => {
+    setShowAcceptModal(false);
+    setShowRejectModal(false);
+    setPriceError('');
+    setRejectionError('');
+  };
+
+  // Validate price
+  const validatePrice = (value) => {
+    const numValue = parseFloat(value);
+    if (!value || value.trim() === '') {
+      return 'Price is required';
+    }
+    if (isNaN(numValue)) {
+      return 'Price must be a valid number';
+    }
+    if (numValue <= 0) {
+      return 'Price must be greater than 0';
+    }
+    if (numValue > 10000) {
+      return 'Price seems unusually high. Please verify.';
+    }
+    return '';
+  };
+
+  // Validate rejection reason
+  const validateRejectionReason = (value) => {
+    if (!value || value.trim() === '') {
+      return 'Rejection reason is required';
+    }
+    if (value.trim().length < 10) {
+      return 'Please provide a more detailed reason (at least 10 characters)';
+    }
+    return '';
+  };
+
+  // Handle accept order
+  const handleAcceptOrder = async (e) => {
+    e.preventDefault();
+
+    // Validate price
+    const error = validatePrice(price);
+    if (error) {
+      setPriceError(error);
+      return;
+    }
+
+    try {
+      setIsSubmitting(true);
+      setActionError(null);
+
+      // Call API to accept order
+      const updatedOrder = await api.reviewOrder(
+        getAccessTokenSilently,
+        id,
+        {
+          action: 'accept',
+          price: parseFloat(price)
+        }
+      );
+
+      // Update the order state
+      setOrder(updatedOrder);
+
+      // Show success message
+      setSuccessMessage('Order accepted successfully!');
+
+      // Close modal
+      closeModals();
+
+      // Clear success message after 3 seconds
+      setTimeout(() => setSuccessMessage(null), 3000);
+    } catch (err) {
+      if (err instanceof ApiError) {
+        setActionError(err.message);
+      } else {
+        setActionError('Failed to accept order. Please try again.');
+      }
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
+
+  // Handle reject order
+  const handleRejectOrder = async (e) => {
+    e.preventDefault();
+
+    // Validate rejection reason
+    const error = validateRejectionReason(rejectionReason);
+    if (error) {
+      setRejectionError(error);
+      return;
+    }
+
+    try {
+      setIsSubmitting(true);
+      setActionError(null);
+
+      // Call API to reject order
+      const updatedOrder = await api.reviewOrder(
+        getAccessTokenSilently,
+        id,
+        {
+          action: 'reject',
+          rejection_reason: rejectionReason.trim()
+        }
+      );
+
+      // Update the order state
+      setOrder(updatedOrder);
+
+      // Show success message
+      setSuccessMessage('Order rejected successfully.');
+
+      // Close modal
+      closeModals();
+
+      // Clear success message after 3 seconds
+      setTimeout(() => setSuccessMessage(null), 3000);
+    } catch (err) {
+      if (err instanceof ApiError) {
+        setActionError(err.message);
+      } else {
+        setActionError('Failed to reject order. Please try again.');
+      }
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
+
   // Loading state
   if (loading) {
     return (
@@ -105,8 +284,20 @@ export default function OrderDetail() {
     );
   }
 
+  // Check if order can be reviewed (only submitted orders assigned to current user)
+  const canReview = order.status === 'submitted' &&
+                    currentUser &&
+                    order.technician_id === currentUser.id;
+
   return (
     <div className={styles.orderDetailContainer}>
+      {/* Success Message */}
+      {successMessage && (
+        <div className={styles.successMessage}>
+          <p>{successMessage}</p>
+        </div>
+      )}
+
       {/* Header with back button */}
       <div className={styles.header}>
         <button className={styles.backButton} onClick={handleBack}>
@@ -117,6 +308,24 @@ export default function OrderDetail() {
           {order.status.replace('_', ' ')}
         </span>
       </div>
+
+      {/* Action Buttons for Submitted Orders */}
+      {canReview && (
+        <div className={styles.actionButtons}>
+          <button
+            className={styles.acceptButton}
+            onClick={handleOpenAcceptModal}
+          >
+            Accept Order
+          </button>
+          <button
+            className={styles.rejectButton}
+            onClick={handleOpenRejectModal}
+          >
+            Reject Order
+          </button>
+        </div>
+      )}
 
       {/* Order Details Card */}
       <div className={styles.detailsCard}>
@@ -222,6 +431,122 @@ export default function OrderDetail() {
           </div>
         )}
       </div>
+
+      {/* Accept Order Modal */}
+      <Modal
+        isOpen={showAcceptModal}
+        onClose={closeModals}
+        title="Accept Order"
+      >
+        <form onSubmit={handleAcceptOrder}>
+          <div className={styles.formGroup}>
+            <label htmlFor="price" className={styles.formLabel}>
+              Set Price (USD)
+            </label>
+            <p className={styles.formHelp}>
+              Set the final price for this order. Consider the base price and complexity of the design.
+            </p>
+            <input
+              type="number"
+              id="price"
+              className={styles.formInput}
+              value={price}
+              onChange={(e) => {
+                setPrice(e.target.value);
+                setPriceError('');
+              }}
+              placeholder="0.00"
+              step="0.01"
+              min="0"
+              disabled={isSubmitting}
+            />
+            {priceError && (
+              <p className={styles.fieldError}>{priceError}</p>
+            )}
+          </div>
+
+          {actionError && (
+            <div className={styles.modalError}>
+              <p>{actionError}</p>
+            </div>
+          )}
+
+          <div className={styles.modalActions}>
+            <button
+              type="button"
+              className={styles.cancelButton}
+              onClick={closeModals}
+              disabled={isSubmitting}
+            >
+              Cancel
+            </button>
+            <button
+              type="submit"
+              className={styles.confirmButton}
+              disabled={isSubmitting}
+            >
+              {isSubmitting ? 'Accepting...' : 'Accept Order'}
+            </button>
+          </div>
+        </form>
+      </Modal>
+
+      {/* Reject Order Modal */}
+      <Modal
+        isOpen={showRejectModal}
+        onClose={closeModals}
+        title="Reject Order"
+      >
+        <form onSubmit={handleRejectOrder}>
+          <div className={styles.formGroup}>
+            <label htmlFor="rejectionReason" className={styles.formLabel}>
+              Rejection Reason
+            </label>
+            <p className={styles.formHelp}>
+              Please provide a clear reason for rejecting this order. This will be shared with the customer.
+            </p>
+            <textarea
+              id="rejectionReason"
+              className={styles.formTextarea}
+              value={rejectionReason}
+              onChange={(e) => {
+                setRejectionReason(e.target.value);
+                setRejectionError('');
+              }}
+              placeholder="Enter the reason for rejection..."
+              rows={5}
+              disabled={isSubmitting}
+            />
+            {rejectionError && (
+              <p className={styles.fieldError}>{rejectionError}</p>
+            )}
+          </div>
+
+          {actionError && (
+            <div className={styles.modalError}>
+              <p>{actionError}</p>
+            </div>
+          )}
+
+          <div className={styles.modalActions}>
+            <button
+              type="button"
+              className={styles.cancelButton}
+              onClick={closeModals}
+              disabled={isSubmitting}
+            >
+              Cancel
+            </button>
+            <button
+              type="submit"
+              className={styles.confirmButton}
+              disabled={isSubmitting}
+            >
+              {isSubmitting ? 'Rejecting...' : 'Reject Order'}
+            </button>
+          </div>
+        </form>
+      </Modal>
     </div>
   );
 }
