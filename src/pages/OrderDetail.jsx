@@ -216,7 +216,7 @@ export default function OrderDetail() {
         id,
         {
           action: 'reject',
-          rejection_reason: rejectionReason.trim()
+          feedback: rejectionReason.trim()
         }
       );
 

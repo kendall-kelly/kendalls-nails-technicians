@@ -194,7 +194,7 @@ export const api = {
    * @param {Object} data - Review data
    * @param {string} data.action - Either 'accept' or 'reject'
    * @param {number} [data.price] - Price (required if action is 'accept')
-   * @param {string} [data.rejection_reason] - Rejection reason (required if action is 'reject')
+   * @param {string} [data.feedback] - Feedback/rejection reason (required if action is 'reject')
    * @returns {Promise<import('../types').Order>}
    */
   async reviewOrder(getAccessToken, orderId, data) {
