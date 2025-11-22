@@ -23,6 +23,50 @@
   color: #555;
 }
 
+.welcomeTitle {
+  font-size: 1.5rem;
+  margin-bottom: 1rem;
+  color: #2c3e50;
+}
+
+.profileInfo {
+  margin-top: 1rem;
+}
+
+.profileInfo p {
+  margin: 0.5rem 0;
+  font-size: 1rem;
+  color: #555;
+}
+
+.loading {
+  background-color: #e3f2fd;
+  padding: 2rem;
+  border-radius: 8px;
+  text-align: center;
+  margin-bottom: 2rem;
+}
+
+.loading p {
+  margin: 0;
+  color: #1976d2;
+  font-size: 1.1rem;
+}
+
+.error {
+  background-color: #ffebee;
+  padding: 2rem;
+  border-radius: 8px;
+  border-left: 4px solid #f44336;
+  margin-bottom: 2rem;
+}
+
+.error p {
+  margin: 0;
+  color: #c62828;
+  font-size: 1rem;
+}
+
 .placeholder {
   background-color: #f8f9fa;
   border: 2px dashed #dee2e6;
@@ -39,4 +83,51 @@
 
 .placeholderText {
   font-size: 1rem;
+}
+
+.accessDenied {
+  background-color: #fff3e0;
+  padding: 3rem 2rem;
+  border-radius: 8px;
+  border-left: 4px solid #ff9800;
+  margin-bottom: 2rem;
+  text-align: center;
+}
+
+.accessDeniedTitle {
+  font-size: 1.75rem;
+  margin-bottom: 1rem;
+  color: #e65100;
+}
+
+.accessDeniedText {
+  margin: 1rem 0;
+  color: #e65100;
+  font-size: 1.1rem;
+  line-height: 1.6;
+}
+
+.logoutButton {
+  margin-top: 1.5rem;
+  padding: 0.75rem 2rem;
+  font-size: 1rem;
+  font-weight: 500;
+  color: white;
+  background-color: #d32f2f;
+  border: none;
+  border-radius: 4px;
+  cursor: pointer;
+  transition: background-color 0.2s ease;
+}
+
+.logoutButton:hover {
+  background-color: #b71c1c;
+}
+
+.logoutButton:active {
+  transform: translateY(1px);
+}
+
+.error .logoutButton {
+  margin-top: 1rem;
 }

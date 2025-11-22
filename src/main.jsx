@@ -7,14 +7,16 @@ import './styles/index.css';
 
 const domain = import.meta.env.VITE_AUTH0_DOMAIN;
 const clientId = import.meta.env.VITE_AUTH0_CLIENT_ID;
+const audience = import.meta.env.VITE_AUTH0_AUDIENCE;
 
 // Validate Auth0 configuration
-if (!domain || !clientId) {
+if (!domain || !clientId || !audience) {
   console.error("Auth0 configuration missing. Please check your .env file.");
   console.error("Required environment variables:");
   console.error("- VITE_AUTH0_DOMAIN");
   console.error("- VITE_AUTH0_CLIENT_ID");
-  throw new Error("Auth0 domain and client ID must be set in .env file");
+  console.error("- VITE_AUTH0_AUDIENCE");
+  throw new Error("Auth0 configuration must be set in .env file");
 }
 
 // Validate domain format
@@ -29,6 +31,7 @@ createRoot(document.getElementById('root')).render(
       clientId={clientId}
       authorizationParams={{
         redirect_uri: window.location.origin,
+        audience: audience,
       }}
     >
       <BrowserRouter>
