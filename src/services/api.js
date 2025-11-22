@@ -175,6 +175,19 @@ export const api = {
   },
 
   /**
+   * Assign order to current technician
+   * @param {Function} getAccessToken - Function to get Auth0 access token
+   * @param {number} orderId - Order ID
+   * @returns {Promise<import('../types').Order>}
+   */
+  async assignOrder(getAccessToken, orderId) {
+    const response = await apiRequest(`/orders/${orderId}/assign`, getAccessToken, {
+      method: 'PUT',
+    });
+    return response.data;
+  },
+
+  /**
    * Health check
    * @returns {Promise<{success: boolean, message: string}>}
    */

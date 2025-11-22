@@ -56,7 +56,7 @@ The technician portal is a Next.js application for nail technicians to:
 
 ---
 
-## Iteration 3: API Integration Layer
+## Iteration 3: API Integration Layer ✅
 **Goal:** Set up reusable API client for making authenticated requests
 
 **Tasks:**
@@ -70,7 +70,7 @@ The technician portal is a Next.js application for nail technicians to:
 
 ---
 
-## Iteration 4: Order List View
+## Iteration 4: Order List View ✅
 **Goal:** Display list of available and assigned orders
 
 **Tasks:**
@@ -86,6 +86,8 @@ The technician portal is a Next.js application for nail technicians to:
 - Add filter tabs for "Available Orders" (unassigned) vs "My Orders" (assigned)
 - Implement basic pagination controls
 - Make each order clickable to view details
+- Add "Assign to Me" button for unassigned orders
+- Implement PUT /orders/{id}/assign API call
 
 **Success Criteria:** Technician can see lists of available and assigned orders
 
@@ -274,9 +276,9 @@ Based on requirements and openapi.yaml:
 
 ## Important Notes
 
-1. **Order Assignment:** Orders are automatically assigned by the backend. Technicians see:
-   - Unassigned orders (technician_id is null)
-   - Orders assigned to them
+1. **Order Assignment:** Technicians can assign unassigned orders to themselves using the "Assign to Me" button. Technicians see:
+   - Unassigned orders (technician_id is null) in the "Available Orders" tab
+   - Orders assigned to them in the "My Orders" tab
 
 2. **No Image Upload:** Technicians don't upload images - only customers do in their portal
 
