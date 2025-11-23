@@ -206,6 +206,21 @@ export const api = {
   },
 
   /**
+   * Update order status
+   * @param {Function} getAccessToken - Function to get Auth0 access token
+   * @param {number} orderId - Order ID
+   * @param {string} status - New status ('in_production', 'shipped', or 'delivered')
+   * @returns {Promise<import('../types').Order>}
+   */
+  async updateOrderStatus(getAccessToken, orderId, status) {
+    const response = await apiRequest(`/orders/${orderId}/status`, getAccessToken, {
+      method: 'PUT',
+      body: JSON.stringify({ status }),
+    });
+    return response.data;
+  },
+
+  /**
    * Health check
    * @returns {Promise<{success: boolean, message: string}>}
    */

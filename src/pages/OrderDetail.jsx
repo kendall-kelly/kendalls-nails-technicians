@@ -29,6 +29,7 @@ export default function OrderDetail() {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [actionError, setActionError] = useState(null);
   const [successMessage, setSuccessMessage] = useState(null);
+  const [isUpdatingStatus, setIsUpdatingStatus] = useState(false);
 
   // Fetch current user profile
   useEffect(() => {
@@ -242,6 +243,63 @@ export default function OrderDetail() {
     }
   };
 
+  // Get valid next status based on current status
+  const getNextStatus = (currentStatus) => {
+    const transitions = {
+      'accepted': 'in_production',
+      'in_production': 'shipped',
+      'shipped': 'delivered'
+    };
+    return transitions[currentStatus] || null;
+  };
+
+  // Get display text for status
+  const getStatusDisplayText = (status) => {
+    const displayTexts = {
+      'in_production': 'In Production',
+      'shipped': 'Shipped',
+      'delivered': 'Delivered'
+    };
+    return displayTexts[status] || status.replace('_', ' ');
+  };
+
+  // Handle status update
+  const handleStatusUpdate = async () => {
+    const nextStatus = getNextStatus(order.status);
+    if (!nextStatus) return;
+
+    try {
+      setIsUpdatingStatus(true);
+      setActionError(null);
+
+      // Call API to update status
+      const updatedOrder = await api.updateOrderStatus(
+        getAccessTokenSilently,
+        id,
+        nextStatus
+      );
+
+      // Update the order state
+      setOrder(updatedOrder);
+
+      // Show success message
+      setSuccessMessage(`Order status updated to ${getStatusDisplayText(nextStatus)}`);
+
+      // Clear success message after 3 seconds
+      setTimeout(() => setSuccessMessage(null), 3000);
+    } catch (err) {
+      if (err instanceof ApiError) {
+        setActionError(err.message);
+      } else {
+        setActionError('Failed to update order status. Please try again.');
+      }
+      // Clear error after 5 seconds
+      setTimeout(() => setActionError(null), 5000);
+    } finally {
+      setIsUpdatingStatus(false);
+    }
+  };
+
   // Loading state
   if (loading) {
     return (
@@ -289,12 +347,26 @@ export default function OrderDetail() {
                     currentUser &&
                     order.technician_id === currentUser.id;
 
+  // Check if order status can be updated (order must be assigned to current user and have a valid next status)
+  const canUpdateStatus = currentUser &&
+                          order.technician_id === currentUser.id &&
+                          getNextStatus(order.status) !== null;
+
+  const nextStatus = getNextStatus(order.status);
+
   return (
     <div className={styles.orderDetailContainer}>
       {/* Success Message */}
       {successMessage && (
         <div className={styles.successMessage}>
           <p>{successMessage}</p>
+        </div>
+      )}
+
+      {/* Error Message */}
+      {actionError && (
+        <div className={styles.errorMessage}>
+          <p>{actionError}</p>
         </div>
       )}
 
@@ -324,6 +396,31 @@ export default function OrderDetail() {
           >
             Reject Order
           </button>
+        </div>
+      )}
+
+      {/* Status Update Controls */}
+      {canUpdateStatus && (
+        <div className={styles.statusUpdateSection}>
+          <h3 className={styles.statusUpdateTitle}>Update Order Status</h3>
+          <div className={styles.statusUpdateControls}>
+            <div className={styles.statusTransition}>
+              <span className={`${styles.statusBadge} ${getStatusClass(order.status)}`}>
+                {getStatusDisplayText(order.status)}
+              </span>
+              <span className={styles.arrow}>→</span>
+              <span className={`${styles.statusBadge} ${getStatusClass(nextStatus)}`}>
+                {getStatusDisplayText(nextStatus)}
+              </span>
+            </div>
+            <button
+              className={styles.updateStatusButton}
+              onClick={handleStatusUpdate}
+              disabled={isUpdatingStatus}
+            >
+              {isUpdatingStatus ? 'Updating...' : `Move to ${getStatusDisplayText(nextStatus)}`}
+            </button>
+          </div>
         </div>
       )}
 
