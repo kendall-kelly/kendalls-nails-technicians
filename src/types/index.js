@@ -29,6 +29,8 @@
  * @property {number} quantity - Number of items
  * @property {OrderStatus} status - Current order status
  * @property {number|null} price - Price set when order is accepted
+ * @property {string|null} feedback - Rejection reason or feedback
+ * @property {string|null} image_path - Filename of uploaded design image (PNG only)
  * @property {number} customer_id - Customer user ID
  * @property {User} customer - Customer user object
  * @property {number|null} technician_id - Assigned technician ID

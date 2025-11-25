@@ -221,6 +221,16 @@ export const api = {
   },
 
   /**
+   * Get image URL for an uploaded order image
+   * @param {string} imagePath - Image filename (e.g., "21_design.png")
+   * @returns {string} Full URL to the image
+   */
+  getImageUrl(imagePath) {
+    if (!imagePath) return null;
+    return `${API_BASE_URL}/uploads/${imagePath}`;
+  },
+
+  /**
    * Health check
    * @returns {Promise<{success: boolean, message: string}>}
    */
