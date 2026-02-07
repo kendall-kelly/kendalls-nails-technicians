@@ -483,10 +483,10 @@ export default function OrderDetail() {
         {/* Design Image */}
         <div className={styles.imageSection}>
           <label className={styles.detailLabel}>Design Image</label>
-          {order.image_path ? (
+          {order.image_url ? (
             <div className={styles.imageContainer}>
               <img
-                src={api.getImageUrl(order.image_path)}
+                src={order.image_url}
                 alt="Nail design"
                 className={styles.designImage}
                 onError={(e) => {

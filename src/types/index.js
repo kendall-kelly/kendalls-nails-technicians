@@ -31,6 +31,7 @@
  * @property {number|null} price - Price set when order is accepted
  * @property {string|null} feedback - Rejection reason or feedback
  * @property {string|null} image_path - Filename of uploaded design image (PNG only)
+ * @property {string|null} image_url - Full URL to the uploaded design image
  * @property {number} customer_id - Customer user ID
  * @property {User} customer - Customer user object
  * @property {number|null} technician_id - Assigned technician ID
