@@ -41,6 +41,17 @@
  */
 
 /**
+ * @typedef {Object} Message
+ * @property {number} id - Message ID
+ * @property {number} order_id - Order this message belongs to
+ * @property {number} sender_id - User ID of the message sender
+ * @property {User} sender - Full user object of the message sender
+ * @property {string} text - The message content
+ * @property {string} created_at - ISO 8601 date-time string
+ * @property {string} updated_at - ISO 8601 date-time string
+ */
+
+/**
  * @typedef {Object} PaginationInfo
  * @property {number} page - Current page number
  * @property {number} limit - Items per page

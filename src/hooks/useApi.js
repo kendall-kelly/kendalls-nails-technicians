@@ -15,6 +15,12 @@ export function useApi() {
     updateMe: (data) => api.updateMe(getAccessTokenSilently, data),
     getOrders: (params) => api.getOrders(getAccessTokenSilently, params),
     getOrder: (orderId) => api.getOrder(getAccessTokenSilently, orderId),
+    assignOrder: (orderId) => api.assignOrder(getAccessTokenSilently, orderId),
+    reviewOrder: (orderId, data) => api.reviewOrder(getAccessTokenSilently, orderId, data),
+    updateOrderStatus: (orderId, status) => api.updateOrderStatus(getAccessTokenSilently, orderId, status),
+    sendMessage: (orderId, data) => api.sendMessage(getAccessTokenSilently, orderId, data),
+    listMessages: (orderId) => api.listMessages(getAccessTokenSilently, orderId),
+    getImageUrl: (imagePath) => api.getImageUrl(imagePath),
     healthCheck: () => api.healthCheck(),
     databaseStatus: () => api.databaseStatus(),
   };

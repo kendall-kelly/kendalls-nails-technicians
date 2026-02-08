@@ -221,6 +221,33 @@ export const api = {
   },
 
   /**
+   * Send a message on an order
+   * @param {Function} getAccessToken - Function to get Auth0 access token
+   * @param {number} orderId - Order ID
+   * @param {Object} data - Message data
+   * @param {string} data.text - The message text
+   * @returns {Promise<import('../types').Message>}
+   */
+  async sendMessage(getAccessToken, orderId, data) {
+    const response = await apiRequest(`/orders/${orderId}/messages`, getAccessToken, {
+      method: 'POST',
+      body: JSON.stringify(data),
+    });
+    return response.data;
+  },
+
+  /**
+   * List messages for an order
+   * @param {Function} getAccessToken - Function to get Auth0 access token
+   * @param {number} orderId - Order ID
+   * @returns {Promise<import('../types').Message[]>}
+   */
+  async listMessages(getAccessToken, orderId) {
+    const response = await apiRequest(`/orders/${orderId}/messages`, getAccessToken);
+    return response.data;
+  },
+
+  /**
    * Get image URL for an uploaded order image
    * @param {string} imagePath - Image filename (e.g., "21_design.png")
    * @returns {string} Full URL to the image
