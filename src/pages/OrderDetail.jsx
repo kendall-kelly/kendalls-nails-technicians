@@ -3,6 +3,8 @@ import { useParams, useNavigate } from 'react-router-dom';
 import { useAuth0 } from '@auth0/auth0-react';
 import { api, ApiError } from '../services/api';
 import Modal from '../components/Modal';
+import MessageList from '../components/MessageList';
+import MessageForm from '../components/MessageForm';
 import styles from './OrderDetail.module.css';
 
 export default function OrderDetail() {
@@ -30,6 +32,12 @@ export default function OrderDetail() {
   const [actionError, setActionError] = useState(null);
   const [successMessage, setSuccessMessage] = useState(null);
   const [isUpdatingStatus, setIsUpdatingStatus] = useState(false);
+
+  // Message states
+  const [messages, setMessages] = useState([]);
+  const [messagesLoading, setMessagesLoading] = useState(false);
+  const [messageError, setMessageError] = useState(null);
+  const [isSendingMessage, setIsSendingMessage] = useState(false);
 
   // Fetch current user profile
   useEffect(() => {
@@ -71,6 +79,42 @@ export default function OrderDetail() {
 
     fetchOrder();
   }, [id, getAccessTokenSilently]);
+
+  // Fetch messages when order is loaded and user has permission
+  useEffect(() => {
+    async function fetchMessages() {
+      if (!order || !currentUser) return;
+
+      // Only fetch messages if the user has permission to view the order
+      // (customer owns it or technician is assigned)
+      const canViewMessages =
+        (currentUser.role === 'customer' && order.customer_id === currentUser.id) ||
+        (currentUser.role === 'technician' && order.technician_id === currentUser.id);
+
+      if (!canViewMessages) return;
+
+      try {
+        setMessagesLoading(true);
+        setMessageError(null);
+
+        const messageData = await api.listMessages(getAccessTokenSilently, id);
+        setMessages(messageData);
+      } catch (err) {
+        if (err instanceof ApiError) {
+          // Don't show error for permission issues - user just can't message yet
+          if (err.status !== 403) {
+            setMessageError(err.message);
+          }
+        } else {
+          setMessageError('Failed to load messages');
+        }
+      } finally {
+        setMessagesLoading(false);
+      }
+    }
+
+    fetchMessages();
+  }, [order, currentUser, id, getAccessTokenSilently]);
 
   // Format date for display
   const formatDate = (dateString) => {
@@ -297,6 +341,38 @@ export default function OrderDetail() {
       setTimeout(() => setActionError(null), 5000);
     } finally {
       setIsUpdatingStatus(false);
+    }
+  };
+
+  // Handle sending a message
+  const handleSendMessage = async (text) => {
+    try {
+      setIsSendingMessage(true);
+      setMessageError(null);
+
+      // Call API to send message
+      const newMessage = await api.sendMessage(
+        getAccessTokenSilently,
+        id,
+        { text: text.trim() }
+      );
+
+      // Add new message to the list
+      setMessages([...messages, newMessage]);
+
+      // Show success message briefly
+      setSuccessMessage('Message sent successfully');
+      setTimeout(() => setSuccessMessage(null), 2000);
+    } catch (err) {
+      if (err instanceof ApiError) {
+        setMessageError(err.message);
+      } else {
+        setMessageError('Failed to send message. Please try again.');
+      }
+      // Clear error after 5 seconds
+      setTimeout(() => setMessageError(null), 5000);
+    } finally {
+      setIsSendingMessage(false);
     }
   };
 
@@ -540,6 +616,33 @@ export default function OrderDetail() {
           </div>
         )}
       </div>
+
+      {/* Messages Section - Only show if technician is assigned */}
+      {currentUser && order.technician_id && (
+        (currentUser.role === 'technician' && order.technician_id === currentUser.id) ||
+        (currentUser.role === 'customer' && order.customer_id === currentUser.id)
+      ) && (
+        <div className={styles.messagesCard}>
+          <h2 className={styles.sectionTitle}>Conversation</h2>
+          <p className={styles.messagesDescription}>
+            Communicate with the {currentUser.role === 'technician' ? 'customer' : 'technician'} about this order
+          </p>
+
+          <MessageList
+            messages={messages}
+            currentUserId={currentUser.id}
+            loading={messagesLoading}
+          />
+
+          <div className={styles.messageFormWrapper}>
+            <MessageForm
+              onSubmit={handleSendMessage}
+              isSubmitting={isSendingMessage}
+              error={messageError}
+            />
+          </div>
+        </div>
+      )}
 
       {/* Accept Order Modal */}
       <Modal

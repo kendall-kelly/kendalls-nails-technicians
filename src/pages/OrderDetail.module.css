@@ -630,3 +630,36 @@
   opacity: 0.6;
   cursor: not-allowed;
 }
+
+/* Messages Section */
+.messagesCard {
+  background-color: white;
+  border: 1px solid #d1d5db;
+  border-radius: 0.5rem;
+  padding: 2rem;
+  margin-top: 2rem;
+  box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.1);
+}
+
+.messagesDescription {
+  font-size: 0.875rem;
+  color: #6b7280;
+  margin: 0 0 1.5rem 0;
+}
+
+.messageFormWrapper {
+  margin-top: 1.5rem;
+}
+
+/* Responsive styles for messages */
+@media (max-width: 768px) {
+  .messagesCard {
+    padding: 1.5rem;
+  }
+}
+
+@media (max-width: 480px) {
+  .messagesCard {
+    padding: 1rem;
+  }
+}
